@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Amor Estelar 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #0a0e27;
+  font-family: 'Poppins', sans-serif;
+  perspective: 1000px;
+}
+
+/* FONDO ESTELAR 3D */
+.starfield {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+.star.small {
+  width: 1px;
+  height: 1px;
+  animation: twinkle 3s infinite;
+}
+
+.star.medium {
+  width: 2px;
+  height: 2px;
+  animation: twinkle 4s infinite;
+}
+
+.star.large {
+  width: 3px;
+  height: 3px;
+  animation: twinkle 5s infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.shooting-star {
+  position: absolute;
+  width: 2px;
+  height: 100px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8), transparent);
+  animation: shoot 3s infinite;
+}
+
+@keyframes shoot {
+  0% {
+    transform: translateX(-1000px) translateY(-1000px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(1000px) translateY(1000px);
+    opacity: 0;
+  }
+}
+
+/* CONTENEDOR PRINCIPAL */
+.container {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  perspective: 1200px;
+}
+
+/* ELEMENTOS 3D */
+.content-item {
+  position: absolute;
+  text-align: center;
+  opacity: 0;
+  transform: translateZ(-500px) rotateX(90deg);
+  animation: emerge 4s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes emerge {
+  0% {
+    opacity: 0;
+    transform: translateZ(-500px) rotateX(90deg);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(500px) rotateX(0deg);
+  }
+}
+
+/* TEXTOS */
+.text-item {
+  font-size: 3em;
+  font-weight: 700;
+  color: #ff69b4;
+  text-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+  font-family: 'Playfair Display', serif;
+  line-height: 1.2;
+  max-width: 800px;
+}
+
+.text-item.small {
+  font-size: 1.5em;
+  color: #ffb6d9;
+}
+
+/* IMÁGENES */
+.image-item {
+  width: 300px;
+  height: 300px;
+  border-radius: 20px;
+  box-shadow: 0 0 40px rgba(255, 105, 180, 0.5);
+  object-fit: cover;
+  border: 3px solid #ff69b4;
+  animation: imageFloat 4s ease-out forwards, rotate 6s infinite;
+}
+
+@keyframes imageFloat {
+  0% {
+    opacity: 0;
+    transform: translateZ(-500px) scale(0.5);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateZ(500px) scale(1);
+  }
+}
+
+@keyframes rotate {
+  0%, 100% { transform: rotateY(0deg); }
+  50% { transform: rotateY(10deg); }
+}
+
+/* CONTROL DE MÚSICA */
+.music-control {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 100;
+  background: rgba(255, 105, 180, 0.2);
+  border: 2px solid #ff69b4;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.music-control:hover {
+  background: rgba(255, 105, 180, 0.4);
+  box-shadow: 0 0 30px rgba(255, 105, 180, 0.6);
+}
+
+.music-control span {
+  font-size: 1.5em;
+}
+
+/* Animación de notas musicales */
+@keyframes musicNote {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.music-control.playing span {
+  animation: musicNote 0.6s infinite;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .text-item {
+    font-size: 1.8em;
+  }
+
+  .image-item {
+    width: 200px;
+    height: 200px;
+  }
+
+  .music-control {
+    width: 50px;
+    height: 50px;
+    bottom: 20px;
+    right: 20px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- FONDO ESTELAR -->
+<div class="starfield" id="starfield"></div>
+
+<!-- CONTENEDOR DE ELEMENTOS -->
+<div class="container" id="container"></div>
+
+<!-- CONTROL DE MÚSICA -->
+<div class="music-control" id="musicControl">
+  <span>🎵</span>
+</div>
+
+<!-- AUDIO -->
+<audio id="bgMusic" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Crear estrellas
+function createStars() {
+  const starfield = document.getElementById('starfield');
+  const starCount = 200;
+  
+  for (let i = 0; i < starCount; i++) {
+    const star = document.createElement('div');
+    star.className = `star ${['small', 'medium', 'large'][Math.floor(Math.random() * 3)]}`;
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = Math.random() * 5 + 's';
+    starfield.appendChild(star);
+  }
+  
+  // Estrellas fugaces
+  for (let i = 0; i < 5; i++) {
+    const shootingStar = document.createElement('div');
+    shootingStar.className = 'shooting-star';
+    shootingStar.style.left = Math.random() * 100 + '%';
+    shootingStar.style.top = Math.random() * 50 + '%';
+    shootingStar.style.animationDelay = i * 2 + 's';
+    starfield.appendChild(shootingStar);
+  }
+}
+
+// Elementos a mostrar (Textos y Fotos)
+const elements = [
+  {
+    type: 'text',
+    content: 'Te amo mi amor 💖',
+    delay: 0,
+    duration: 4
+  },
+  {
+    type: 'image',
+    content: 'https://i.pinimg.com/736x/80/5b/0d/805b0de44f46488e77bec105a6aa3a23.jpg',
+    delay: 3,
+    duration: 4,
+    alt: 'Imagen 1'
+  },
+  {
+    type: 'text',
+    content: 'Eres lo mejor que me ha pasado',
+    delay: 6,
+    duration: 4,
+    small: true
+  },
+  {
+    type: 'image',
+    content: 'https://i.pinimg.com/736x/64/21/bd/6421bd2c1993e5566c258387bf40bd6e.jpg',
+    delay: 9,
+    duration: 4,
+    alt: 'Imagen 2'
+  },
+  {
+    type: 'text',
+    content: 'Eres mi luz',
+    delay: 12,
+    duration: 4
+  },
+  {
+    type: 'image',
+    content: 'https://i.pinimg.com/736x/f8/0b/22/f80b226669a22413f00b4c031506c908.jpg',
+    delay: 15,
+    duration: 4,
+    alt: 'Imagen 3'
+  },
+  {
+    type: 'text',
+    content: 'Eres mi niño lindo',
+    delay: 18,
+    duration: 4,
+    small: true
+  },
+  {
+    type: 'image',
+    content: 'https://i.pinimg.com/736x/e9/15/d8/e915d8f0de4ff6ce0846433ce75b192c.jpg',
+    delay: 21,
+    duration: 4,
+    alt: 'Imagen 4'
+  },
+  {
+    type: 'text',
+    content: 'Te amaré siempre 💕',
+    delay: 24,
+    duration: 4
+  }
+];
+
+// Crear elementos
+function createElements() {
+  const container = document.getElementById('container');
+  
+  elements.forEach((element, index) => {
+    setTimeout(() => {
+      const item = document.createElement('div');
+      item.className = `content-item ${element.type}-item ${element.small ? 'small' : ''}`;
+      item.style.animationDelay = '0s';
+      
+      if (element.type === 'text') {
+        item.textContent = element.content;
+      } else if (element.type === 'image') {
+        const img = document.createElement('img');
+        img.src = element.content;
+        img.alt = element.alt;
+        img.className = 'image-item';
+        item.appendChild(img);
+      }
+      
+      container.appendChild(item);
+      
+      setTimeout(() => item.remove(), element.duration * 1000);
+    }, element.delay * 1000);
+  });
+  
+  // Reiniciar ciclo
+  const totalDuration = Math.max(...elements.map(e => e.delay + e.duration));
+  setTimeout(createElements, totalDuration * 1000);
+}
+
+// Control de música
+const musicControl = document.getElementById('musicControl');
+const bgMusic = document.getElementById('bgMusic');
+
+musicControl.addEventListener('click', () => {
+  if (bgMusic.paused) {
+    bgMusic.play();
+    musicControl.classList.add('playing');
+  } else {
+    bgMusic.pause();
+    musicControl.classList.remove('playing');
+  }
+});
+
+// Auto-play de música (con volumen bajo)
+window.addEventListener('load', () => {
+  bgMusic.volume = 0.3;
+  bgMusic.play().catch(() => {
+    // Si no puede auto-reproducir, espera a interacción del usuario
+  });
+});
+
+// Iniciar
+window.addEventListener('load', () => {
+  createStars();
+  createElements();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Contando Nuestro Tiempo 💕</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;700&family=Playfair+Display:wght@700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100%;
+  height: 100vh;
+  background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+  background-size: 400% 400%;
+  animation: gradient 15s ease infinite;
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+@keyframes gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* PANTALLA DE BLOQUEO */
+.lock-screen {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+  background-size: 400% 400%;
+  animation: gradient 15s ease infinite;
+  transition: opacity 1s ease, visibility 1s ease;
+}
+
+.lock-screen.unlocked {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.lock-container {
+  text-align: center;
+}
+
+.lock-icon {
+  font-size: 120px;
+  margin-bottom: 30px;
+  animation: shakeLock 0.6s ease infinite;
+}
+
+.lock-icon.shake-error {
+  animation: shakeError 0.5s ease;
+}
+
+@keyframes shakeLock {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+.lock-screen h1 {
+  font-size: 2.5em;
+  color: white;
+  margin-bottom: 10px;
+  font-family: 'Playfair Display', serif;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.lock-screen p {
+  font-size: 1.2em;
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 30px;
+}
+
+.code-input-container {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.code-input {
+  width: 60px;
+  height: 60px;
+  font-size: 1.5em;
+  text-align: center;
+  border: 2px solid rgba(255,255,255,0.5);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.code-input::placeholder {
+  color: rgba(255,255,255,0.5);
+}
+
+.code-input:focus {
+  outline: none;
+  border-color: white;
+  box-shadow: 0 0 15px rgba(255,255,255,0.5);
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.error-msg {
+  color: #ff6b6b;
+  font-size: 1.1em;
+  margin-top: 15px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+
+.error-msg.show {
+  opacity: 1;
+}
+
+/* CONTENIDO PRINCIPAL */
+.container {
+  text-align: center;
+  z-index: 1;
+}
+
+.title {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5em;
+  color: white;
+  margin-bottom: 20px;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  animation: slideDown 0.8s ease-out;
+}
+
+.subtitle {
+  font-size: 1.3em;
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 50px;
+  font-weight: 300;
+  animation: slideDown 0.8s ease-out 0.2s both;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.clock-container {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 30px;
+  padding: 60px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.8s ease-out 0.4s both;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.time-display {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+.time-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 20px;
+  transition: all 0.3s ease;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+
+.time-unit:hover {
+  background: rgba(255,255,255,0.25);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.time-number {
+  font-size: 3em;
+  font-weight: 700;
+  color: white;
+  line-height: 1;
+  font-family: 'Courier New', monospace;
+  min-width: 90px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.time-label {
+  font-size: 0.9em;
+  color: rgba(255,255,255,0.8);
+  margin-top: 12px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.message {
+  color: white;
+  font-size: 1.5em;
+  margin-top: 40px;
+  font-weight: 300;
+  line-height: 1.8;
+  font-style: italic;
+}
+
+.hearts {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.floating-heart {
+  position: absolute;
+  font-size: 2em;
+  animation: float 6s infinite ease-in-out;
+  opacity: 0.6;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-50px) translateX(20px);
+    opacity: 0.3;
+  }
+}
+
+.diamond {
+  width: 12px;
+  height: 12px;
+  background: white;
+  border-radius: 50%;
+  display: inline-block;
+  margin: 0 8px;
+  opacity: 0.7;
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: 2.5em;
+  }
+
+  .clock-container {
+    padding: 30px;
+  }
+
+  .time-display {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .time-number {
+    font-size: 2em;
+    min-width: 60px;
+  }
+
+  .time-label {
+    font-size: 0.8em;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- PANTALLA DE BLOQUEO -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-container">
+    <div class="lock-icon" id="lockIcon">🔐</div>
+    <h1>Acceso Especial</h1>
+    <p>Ingresa el código para ver el tiempo juntos</p>
+    
+    <div class="code-input-container">
+      <input class="code-input" type="text" maxlength="2" id="code1" placeholder="--">
+      <input class="code-input" type="text" maxlength="2" id="code2" placeholder="--">
+      <input class="code-input" type="text" maxlength="2" id="code3" placeholder="--">
+    </div>
+    
+    <div class="error-msg" id="errorMsg">❌ Código incorrecto. Intenta nuevamente.</div>
+  </div>
+</div>
+
+<div class="hearts" id="hearts"></div>
+
+<div class="container">
+  <h1 class="title">Contando Nuestro Tiempo 💕</h1>
+  <p class="subtitle">Desde el 21 de febrero de 2025</p>
+
+  <div class="clock-container">
+    <div class="time-display">
+      <div class="time-unit">
+        <div class="time-number" id="months">0</div>
+        <div class="time-label">Meses</div>
+      </div>
+      <div class="time-unit">
+        <div class="time-number" id="days">0</div>
+        <div class="time-label">Días</div>
+      </div>
+      <div class="time-unit">
+        <div class="time-number" id="hours">00</div>
+        <div class="time-label">Horas</div>
+      </div>
+      <div class="time-unit">
+        <div class="time-number" id="minutes">00</div>
+        <div class="time-label">Minutos</div>
+      </div>
+    </div>
+
+    <div class="message">
+      <span class="diamond"></span>
+      Te amo cada segundo de este viaje
+      <span class="diamond"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+// VALIDACIÓN DEL CÓDIGO PARA RELOJ
+const code1 = document.getElementById('code1');
+const code2 = document.getElementById('code2');
+const code3 = document.getElementById('code3');
+const lockScreen = document.getElementById('lockScreen');
+const errorMsg = document.getElementById('errorMsg');
+const lockIcon = document.getElementById('lockIcon');
+
+const correctCode = ['21', '02', '25']; // 21 02 25
+
+// Focus automático entre inputs
+code1.addEventListener('input', function() {
+  if (this.value.length === 2) code2.focus();
+  checkCode();
+});
+
+code2.addEventListener('input', function() {
+  if (this.value.length === 2) code3.focus();
+  checkCode();
+});
+
+code3.addEventListener('input', function() {
+  checkCode();
+});
+
+// Permitir backspace
+code1.addEventListener('keydown', function(e) {
+  if (e.key === 'Backspace' && this.value === '') code1.focus();
+});
+
+code2.addEventListener('keydown', function(e) {
+  if (e.key === 'Backspace' && this.value === '') code1.focus();
+});
+
+code3.addEventListener('keydown', function(e) {
+  if (e.key === 'Backspace' && this.value === '') code2.focus();
+});
+
+function checkCode() {
+  if (code1.value.length === 2 && code2.value.length === 2 && code3.value.length === 2) {
+    const enteredCode = [code1.value, code2.value, code3.value];
+    
+    if (enteredCode[0] === correctCode[0] && 
+        enteredCode[1] === correctCode[1] && 
+        enteredCode[2] === correctCode[2]) {
+      unlockScreen();
+    } else {
+      showError();
+    }
+  }
+}
+
+function showError() {
+  errorMsg.classList.add('show');
+  lockIcon.classList.add('shake-error');
+  
+  code1.value = '';
+  code2.value = '';
+  code3.value = '';
+  code1.focus();
+  
+  setTimeout(() => {
+    lockIcon.classList.remove('shake-error');
+  }, 500);
+  
+  setTimeout(() => {
+    errorMsg.classList.remove('show');
+  }, 3000);
+}
+
+function unlockScreen() {
+  lockIcon.style.animation = 'none';
+  lockIcon.textContent = '🔓';
+  
+  setTimeout(() => {
+    lockScreen.classList.add('unlocked');
+    createFloatingHearts();
+    updateClock();
+    setInterval(updateClock, 1000);
+  }, 600);
+}
+
+// Generar corazones flotantes
+function createFloatingHearts() {
+  const hearts = document.getElementById('hearts');
+  const heartEmojis = ['💕', '❤️', '💖', '💗', '💝'];
+
+  for (let i = 0; i < 15; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'floating-heart';
+    heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.top = Math.random() * 100 + '%';
+    heart.style.animationDelay = Math.random() * 6 + 's';
+    heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+    hearts.appendChild(heart);
+  }
+}
+
+// Actualizar el reloj
+const startDate = new Date("2025-02-21T08:53:00");
+
+function updateClock() {
+  const now = new Date();
+  
+  let months = 0;
+  let tempDate = new Date(startDate);
+  while (tempDate < now) {
+    tempDate.setMonth(tempDate.getMonth() + 1);
+    if (tempDate <= now) months++;
+  }
+  
+  tempDate = new Date(startDate);
+  tempDate.setMonth(tempDate.getMonth() + months);
+  
+  const diff = now - tempDate;
+  const totalSeconds = Math.floor(diff / 1000);
+  const days = Math.floor(totalSeconds / (24 * 3600));
+  const hours = Math.floor((totalSeconds % (24 * 3600)) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  
+  document.getElementById('months').textContent = months;
+  document.getElementById('days').textContent = days;
+  document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+  document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+}
+
+// Auto-focus al cargar
+window.addEventListener('load', function() {
+  code1.focus();
+});
+</script>
+
+</body>
+</html>

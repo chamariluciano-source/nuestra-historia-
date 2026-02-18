@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Nuestra Historia 💕</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Cormorant+Garamond:ital@0;1&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(135deg, #ffd1dc 0%, #ffe6f0 50%, #fff0f5 100%);
+  font-family: 'Cormorant Garamond', serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Corazón clickeable inicial */
+.heart-click {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  cursor: pointer;
+  z-index: 10;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.heart-click svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 10px rgba(255, 77, 109, 0.6));
+  transition: transform 0.3s ease;
+}
+
+.heart-click:hover svg {
+  transform: scale(1.1);
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Corazones cayendo */
+.falling-heart {
+  position: fixed;
+  font-size: 30px;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 0 5px rgba(255, 77, 109, 0.4));
+}
+
+@keyframes heartFall {
+  0% {
+    opacity: 1;
+    transform: translateY(0) rotateZ(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100vh) rotateZ(360deg);
+  }
+}
+
+/* Mensaje deslizante */
+.message-box {
+  position: absolute;
+  width: 90%;
+  max-width: 500px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #ff4d6d;
+  border-radius: 20px;
+  padding: 40px;
+  text-align: center;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: opacity 1s ease, transform 1s ease;
+  z-index: 8;
+  box-shadow: 0 20px 60px rgba(255, 77, 109, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.message-box.active {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.message-box h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5em;
+  color: #e91e63;
+  margin-bottom: 15px;
+  letter-spacing: 2px;
+}
+
+.message-box p {
+  font-size: 1.2em;
+  color: #6b3e26;
+  line-height: 1.8;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+
+/* Reloj */
+.clock {
+  position: absolute;
+  bottom: 40px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid #ff4d6d;
+  border-radius: 20px;
+  padding: 30px 40px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 2s ease;
+  z-index: 8;
+  box-shadow: 0 20px 60px rgba(255, 77, 109, 0.2);
+  font-family: 'Playfair Display', serif;
+}
+
+.clock.active {
+  opacity: 1;
+}
+
+.clock .title {
+  font-size: 1.3em;
+  color: #e91e63;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.clock .time {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.time-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.time-unit .number {
+  font-size: 2.5em;
+  color: #ff4d6d;
+  font-weight: bold;
+  line-height: 1;
+  min-width: 70px;
+}
+
+.time-unit .label {
+  font-size: 0.9em;
+  color: #6b3e26;
+  margin-top: 5px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Animación entrada */
+.entrance {
+  animation: slideIn 0.8s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Corazón clickeable -->
+  <div class="heart-click" id="heartClick">
+    <svg viewBox="0 0 24 24" fill="currentColor" style="color: #ff4d6d;">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+    </svg>
+  </div>
+
+  <!-- Mensaje deslizante -->
+  <div class="message-box" id="messageBox">
+    <h1>Te Amo 💕</h1>
+    <p>
+      Desde el 21 de febrero de 2025,<br>
+      mi corazón florece con cada momento junto a ti.<br>
+      Eres mi historia más bonita.
+    </p>
+    <p style="font-size: 1em; color: #ff4d6d;">✨ Cada día contigo es un regalo ✨</p>
+  </div>
+
+  <!-- Reloj -->
+  <div class="clock" id="clock">
+    <div class="title">💞 Tiempo Juntos 💞</div>
+    <div class="time">
+      <div class="time-unit">
+        <div class="number" id="years">0</div>
+        <div class="label">Años</div>
+      </div>
+      <div class="time-unit">
+        <div class="number" id="days">0</div>
+        <div class="label">Días</div>
+      </div>
+      <div class="time-unit">
+        <div class="number" id="hours">0</div>
+        <div class="label">Horas</div>
+      </div>
+      <div class="time-unit">
+        <div class="number" id="minutes">0</div>
+        <div class="label">Minutos</div>
+      </div>
+      <div class="time-unit">
+        <div class="number" id="seconds">0</div>
+        <div class="label">Segundos</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Fecha inicial del evento especial
+const startDate = new Date("2025-02-21T08:53:00");
+
+// Elemento del corazón clickeable
+const heartClick = document.getElementById('heartClick');
+const messageBox = document.getElementById('messageBox');
+const clock = document.getElementById('clock');
+
+let hasActivated = false;
+
+// Click en el corazón
+heartClick.addEventListener('click', function() {
+  if (hasActivated) return;
+  hasActivated = true;
+  
+  this.style.opacity = '0';
+  this.style.pointerEvents = 'none';
+  
+  // Activar mensaje
+  setTimeout(() => {
+    messageBox.classList.add('active');
+  }, 300);
+  
+  // Crear lluvia de corazones
+  createHeartRain();
+  
+  // Mostrar reloj
+  setTimeout(() => {
+    clock.classList.add('active');
+    startClock();
+  }, 2000);
+});
+
+// Crear lluvia de corazones
+function createHeartRain() {
+  const heartEmojis = ['💕', '❤️', '💖', '💗', '💝'];
+  
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const heart = document.createElement('div');
+      heart.className = 'falling-heart';
+      heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.top = '-50px';
+      heart.style.animation = `heartFall ${3 + Math.random() * 2}s linear forwards`;
+      document.body.appendChild(heart);
+      
+      setTimeout(() => heart.remove(), 5000);
+    }, i * 100);
+  }
+}
+
+// Iniciar reloj
+function startClock() {
+  function updateClock() {
+    const now = new Date();
+    const start = new Date("2025-02-21T08:53:00");
+    
+    // Calcular años completos
+    let years = 0;
+    let tempDate = new Date(start);
+    while (new Date(tempDate.getFullYear() + 1, tempDate.getMonth(), tempDate.getDate()) <= now) {
+      tempDate.setFullYear(tempDate.getFullYear() + 1);
+      years++;
+    }
+    
+    // Calcular días restantes después de los años
+    tempDate = new Date(start);
+    tempDate.setFullYear(tempDate.getFullYear() + years);
+    
+    const diff = now - tempDate;
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / (24 * 3600));
+    const hours = Math.floor((totalSeconds % (24 * 3600)) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    
+    document.getElementById('years').textContent = years;
+    document.getElementById('days').textContent = days;
+    document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+  }
+  
+  updateClock();
+  setInterval(updateClock, 1000);
+}
+
+// Iniciar animación al cargar
+window.addEventListener('load', function() {
+  heartClick.classList.add('entrance');
+});
+</script>
+
+</body>
+</html>

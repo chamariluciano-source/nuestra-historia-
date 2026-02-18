@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Es un Día Especial 💜</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Cormorant+Garamond:ital@0;1&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e8d5f2 0%, #f0e6f8 50%, #faf8fc 100%);
+  font-family: 'Cormorant Garamond', serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* PANTALLA DE BLOQUEO */
+.lock-screen {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  background: linear-gradient(135deg, #e8d5f2 0%, #f0e6f8 50%, #faf8fc 100%);
+  transition: opacity 1s ease, visibility 1s ease;
+}
+
+.lock-screen.unlocked {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.lock-container {
+  text-align: center;
+}
+
+.lock-icon {
+  font-size: 120px;
+  margin-bottom: 30px;
+  animation: shakeLock 0.6s ease infinite;
+}
+
+.lock-icon.shake-error {
+  animation: shakeError 0.5s ease;
+}
+
+@keyframes shakeLock {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+.lock-screen h1 {
+  font-size: 2.5em;
+  color: #9b4aa8;
+  margin-bottom: 10px;
+  font-family: 'Playfair Display', serif;
+}
+
+.lock-screen p {
+  font-size: 1.2em;
+  color: #7d5b8f;
+  margin-bottom: 30px;
+}
+
+.code-input-container {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  justify-content: center;
+}
+
+.code-input {
+  width: 60px;
+  height: 60px;
+  font-size: 1.5em;
+  text-align: center;
+  border: 2px solid #d4a5e8;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #9b4aa8;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.code-input:focus {
+  outline: none;
+  border-color: #9b4aa8;
+  box-shadow: 0 0 15px rgba(155, 74, 168, 0.3);
+}
+
+.error-msg {
+  color: #e74c3c;
+  font-size: 1.1em;
+  margin-top: 15px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.error-msg.show {
+  opacity: 1;
+}
+
+/* CONTENIDO PRINCIPAL */
+.content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  overflow-y: auto;
+}
+
+/* CARTA */
+.letter {
+  width: 90%;
+  max-width: 600px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 3px solid #d4a5e8;
+  border-radius: 25px;
+  padding: 50px;
+  text-align: center;
+  margin-bottom: 40px;
+  box-shadow: 0 20px 60px rgba(155, 74, 168, 0.2);
+  animation: slideInLetter 0.8s ease-out;
+}
+
+@keyframes slideInLetter {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.letter h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 3em;
+  color: #9b4aa8;
+  margin-bottom: 20px;
+}
+
+.letter p {
+  font-size: 1.3em;
+  color: #6b4c7a;
+  line-height: 2;
+  font-style: italic;
+  margin-bottom: 15px;
+}
+
+/* CALENDARIO */
+.calendar-container {
+  width: 90%;
+  max-width: 600px;
+  background: linear-gradient(135deg, #e8d5f2 0%, #f0e6f8 100%);
+  border: 3px solid #d4a5e8;
+  border-radius: 25px;
+  padding: 30px;
+  box-shadow: 0 20px 60px rgba(155, 74, 168, 0.2);
+  animation: slideInCalendar 0.8s ease-out 0.3s both;
+}
+
+@keyframes slideInCalendar {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.calendar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2em;
+  color: #9b4aa8;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+}
+
+.day-header {
+  font-weight: bold;
+  color: #9b4aa8;
+  text-align: center;
+  font-size: 0.9em;
+  text-transform: uppercase;
+}
+
+.day-cell {
+  aspect-ratio: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  font-size: 1.1em;
+  color: #7d5b8f;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.day-cell:hover {
+  transform: scale(1.1);
+}
+
+.day-cell.special {
+  background: linear-gradient(135deg, #d4a5e8, #e8d5f2);
+  color: #9b4aa8;
+  font-size: 1.5em;
+  font-weight: bold;
+  box-shadow: 0 0 20px rgba(155, 74, 168, 0.4);
+  animation: heartBeat 1s ease-in-out infinite;
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.day-cell.empty {
+  background: transparent;
+  color: transparent;
+}
+</style>
+</head>
+<body>
+
+<!-- PANTALLA DE BLOQUEO -->
+<div class="lock-screen" id="lockScreen">
+  <div class="lock-container">
+    <div class="lock-icon" id="lockIcon">🔒</div>
+    <h1>Es un Día Especial</h1>
+    <p>Ingresa el código para entrar</p>
+    
+    <div class="code-input-container">
+      <input class="code-input" type="text" maxlength="2" id="code1" placeholder="--">
+      <input class="code-input" type="text" maxlength="2" id="code2" placeholder="--">
+      <input class="code-input" type="text" maxlength="2" id="code3" placeholder="--">
+    </div>
+    
+    <div class="error-msg" id="errorMsg">❌ Código incorrecto. Intenta nuevamente.</div>
+  </div>
+</div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="content" id="content">
+  <!-- CARTA -->
+  <div class="letter">
+    <h1>¡Feliz Aniversario mi Amor! 💜</h1>
+    <p>
+      No sabes cuánto te amo en este día especial...
+    </p>
+    <p>
+      Este año a tu lado ha sido increíble. 
+      Sé que todo ha sido complicado con el tiempo, 
+      pero estamos aquí juntos y eso es lo que importa.
+    </p>
+    <p>
+      No sabes cuánto te amo, mi niño lindo. 
+      Cada momento contigo es un regalo precioso.
+    </p>
+    <p style="font-size: 1.5em; color: #d4a5e8;">
+      ✨ Te amo infinito ✨
+    </p>
+  </div>
+
+  <!-- CALENDARIO -->
+  <div class="calendar-container">
+    <div class="calendar-title">Febrero 2025</div>
+    <div class="calendar-grid" id="calendar"></div>
+  </div>
+</div>
+
+<script>
+// VALIDACIÓN DEL CÓDIGO
+const code1 = document.getElementById('code1');
+const code2 = document.getElementById('code2');
+const code3 = document.getElementById('code3');
+const lockScreen = document.getElementById('lockScreen');
+const errorMsg = document.getElementById('errorMsg');
+const lockIcon = document.getElementById('lockIcon');
+
+const correctCode = ['21', '02', '25']; // 21 02 25
+
+// Focus automático entre inputs
+code1.addEventListener('input', function() {
+  if (this.value.length === 2) code2.focus();
+  checkCode();
+});
+
+code2.addEventListener('input', function() {
+  if (this.value.length === 2) code3.focus();
+  checkCode();
+});
+
+code3.addEventListener('input', function() {
+  checkCode();
+});
+
+// Permitir backspace
+code1.addEventListener('keydown', function(e) {
+  if (e.key === 'Backspace' && this.value === '') {
+    code1.focus();
+  }
+});
+
+code2.addEventListener('keydown', function(e) {
+  if (e.key === 'Backspace' && this.value === '') {
+    code1.focus();
+  }
+});
+
+code3.addEventListener('keydown', function(e) {
+  if (e.key === 'Backspace' && this.value === '') {
+    code2.focus();
+  }
+});
+
+function checkCode() {
+  if (code1.value.length === 2 && code2.value.length === 2 && code3.value.length === 2) {
+    const enteredCode = [code1.value, code2.value, code3.value];
+    
+    if (enteredCode[0] === correctCode[0] && 
+        enteredCode[1] === correctCode[1] && 
+        enteredCode[2] === correctCode[2]) {
+      // Código correcto
+      unlockScreen();
+    } else {
+      // Código incorrecto
+      showError();
+    }
+  }
+}
+
+function showError() {
+  errorMsg.classList.add('show');
+  lockIcon.classList.add('shake-error');
+  
+  // Limpiar los inputs
+  code1.value = '';
+  code2.value = '';
+  code3.value = '';
+  code1.focus();
+  
+  // Remover la animación después de completarse
+  setTimeout(() => {
+    lockIcon.classList.remove('shake-error');
+  }, 500);
+  
+  // Ocultar el mensaje de error después de 3 segundos
+  setTimeout(() => {
+    errorMsg.classList.remove('show');
+  }, 3000);
+}
+
+function unlockScreen() {
+  lockIcon.style.animation = 'none';
+  lockIcon.textContent = '🔓';
+  
+  setTimeout(() => {
+    lockScreen.classList.add('unlocked');
+    generateCalendar();
+  }, 600);
+}
+
+// GENERAR CALENDARIO
+function generateCalendar() {
+  const calendar = document.getElementById('calendar');
+  calendar.innerHTML = '';
+  
+  // Encabezados de días
+  const dayHeaders = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  dayHeaders.forEach(day => {
+    const header = document.createElement('div');
+    header.className = 'day-header';
+    header.textContent = day;
+    calendar.appendChild(header);
+  });
+  
+  // Días vacíos antes del 1 de febrero (febrero 2025 comienza en sábado)
+  const firstDay = 1; // Febrero 2025 comienza en sábado
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'day-cell empty';
+    calendar.appendChild(empty);
+  }
+  
+  // Días del mes (febrero tiene 28 días en 2025)
+  for (let day = 1; day <= 28; day++) {
+    const dayCell = document.createElement('div');
+    dayCell.className = 'day-cell';
+    
+    if (day === 21) {
+      dayCell.classList.add('special');
+      dayCell.textContent = '❤️';
+    } else {
+      dayCell.textContent = day;
+    }
+    
+    calendar.appendChild(dayCell);
+  }
+}
+
+// Auto-focus al cargar
+window.addEventListener('load', function() {
+  code1.focus();
+});
+</script>
+
+</body>
+</html>
